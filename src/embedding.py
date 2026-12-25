@@ -15,6 +15,16 @@ class EmbeddingManager:
     Manages embeddings and retrieval using LangChain components.
     Uses SentenceTransformerEmbeddings for embeddings and FAISS for vector storage.
     """
+    def rebuild_embeddings(self, documents: List[Document]):
+        """
+        Rebuild FAISS index using the currently available documents.
+        """
+
+        if not documents:
+            self.clear_embeddings()
+            return True
+
+        return self.create_embeddings(documents)
     def __init__(self):
         # Defer embedding model creation to avoid heavy imports / device moves at app import time
         self.embedding_model: Optional[Any] = None
