@@ -1,6 +1,7 @@
 from typing import List, Dict, Any, Optional
 import time
-from langchain_google_genai import ChatGoogleGenerativeAI
+#from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_groq import ChatGroq
 from langchain.chains.conversational_retrieval.base import ConversationalRetrievalChain
 from langchain.memory.buffer import ConversationBufferMemory
 from langchain_core.documents import Document
@@ -16,29 +17,38 @@ class ChatManager:
         self.llm = None
         self._initialize_components()
         
+    # def _initialize_components(self):
+    #     self.memory = ConversationBufferMemory(
+    #         memory_key="chat_history",
+    #         return_messages=True,
+    #         output_key="answer"
+    #     )
+        
+    #     try:
+    #         self.llm = ChatGoogleGenerativeAI(
+    #             model=Config.MODEL_NAME, 
+    #             google_api_key=self.api_key,
+    #             temperature=0.7,
+    #             max_output_tokens=2048,
+    #             top_p=0.95,
+    #             top_k=40
+    #         )
+
     def _initialize_components(self):
         self.memory = ConversationBufferMemory(
             memory_key="chat_history",
             return_messages=True,
             output_key="answer"
-        )
-        
-        try:
-            self.llm = ChatGoogleGenerativeAI(
-                model=Config.MODEL_NAME, 
-                google_api_key=self.api_key,
-                temperature=0.7,
-                max_output_tokens=2048,
-                top_p=0.95,
-                top_k=40
-            )
-        except Exception as e:
-            print(f"Error initializing LLM, retrying: {str(e)}")
-            time.sleep(1)
-            self.llm = ChatGoogleGenerativeAI(
-                model="gemma-3-27b-it", 
-                google_api_key=self.api_key
-            )
+    )
+
+        self.llm = ChatGroq(
+            model=Config.MODEL_NAME,
+            groq_api_key=self.api_key,
+            temperature=Config.LLM_TEMPERATURE,
+            max_tokens=Config.MAX_TOKENS,
+            max_retries=2
+    )
+            
     
     def _create_chain(self, retriever):
         system_template = """You are a helpful assistant that answers questions based on the provided context.

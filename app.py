@@ -26,7 +26,8 @@ def initialize_session_state():
             st.error("Missing API key. Please check your .env file or Space Secrets.")
             return False
             
-        st.session_state.chat_manager = ChatManager(Config.GOOGLE_API_KEY)
+        # st.session_state.chat_manager = ChatManager(Config.GOOGLE_API_KEY)
+        st.session_state.chat_manager = ChatManager(Config.GROQ_API_KEY)
         
     if "messages" not in st.session_state:
         st.session_state.messages = []
